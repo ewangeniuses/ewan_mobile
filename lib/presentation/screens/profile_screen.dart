@@ -81,149 +81,159 @@ Future<void> _pickImage(ImageSource source) async {
 
         final theme = Theme.of(context);
     return SafeArea(child: Container(
-      child: Column(
-        children: [
-          
-          Container(
+      height: MediaQuery.of(context).size.height * 0.9,
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
             
-            height: MediaQuery.of(context).size.height * 0.3,
-            width: double.infinity,
-            child: Center(
-              child: Column(
-                children: [
-                  Stack(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: InkWell(
-                        
-                          onTap: () {
-                            print("pcked");
-  
-},
-                          child: _buildProfileImage(user)
+            Container(
+              
+              height: MediaQuery.of(context).size.height * 0.3,
+              width: double.infinity,
+              child: Center(
+                child: Column(
+                  children: [
+                    Stack(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: InkWell(
+                          
+                            onTap: () {
+                              print("pcked");
+          
+        },
+                            child: _buildProfileImage(user)
+                          ),
                         ),
-                      ),
-
-                     
-                    ],
-                  ),
-
-                SizedBox(height: 12,),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(user!.first_name+" "+user!.last_name,
-                                style: const  TextStyle(
-                                  fontWeight: FontWeight.w800, 
-                                  fontSize: 20,
-                                  color: Colors.black45),
-                                ),
-                               const SizedBox(width: 10,),
-                                Icon(Icons.verified,color:theme.primaryColor,size: 30,),
-                    ],
-                  ),
-
-                const SizedBox(height: 20,),
-                  Container(
-                      width: double.infinity,
-                      height: 2,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.3)
-                      ),
-                  )
-                ],
+        
+                       
+                      ],
+                    ),
+        
+                  SizedBox(height: 12,),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(user!.first_name+" "+user!.last_name,
+                                  style: const  TextStyle(
+                                    fontWeight: FontWeight.w800, 
+                                    fontSize: 20,
+                                    color: Colors.black45),
+                                  ),
+                                 const SizedBox(width: 10,),
+                                  Icon(Icons.verified,color:theme.primaryColor,size: 30,),
+                      ],
+                    ),
+        
+                  const SizedBox(height: 20,),
+                    Container(
+                        width: double.infinity,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withOpacity(0.3)
+                        ),
+                    )
+                  ],
+                ),
               ),
             ),
+        
+            const SizedBox(height: 2,),
+        
+            SettingItemWidget(
+              title: "تعديل الملف الشخصي", 
+              icon: Icons.edit,
+              onPressed: (){
+                user!.role_id != 2 && user!.role_id != 1 ? Navigator.pushNamed(context,'/roles')
+                : Navigator.pushNamed(context,'/edit-profile');
+              },
+              ),
+            SettingItemWidget(
+              title: "تعديل  كلمة المرور", 
+              icon: Icons.edit,
+              onPressed: (){
+                 Navigator.pushNamed(context,'/edit-password');
+              },
+              ),
+           user!.role_id != 2 ? Container() : SettingItemWidget(
+              onPressed: () {
+                Navigator.pushNamed(context, '/levels-manage');
+              },
+              title: "إدارة المراحل الدراسية والمواد", 
+              icon: Icons.class_),
+            user!.role_id != 2 ? Container() :SettingItemWidget(
+              onPressed: () {
+                Navigator.pushNamed(context, '/schedule-manage');
+              },
+              title: "جدول دروسي", 
+              icon: Icons.schedule),
+           user!.role_id != 2 ? Container() : SettingItemWidget(
+              onPressed: () {
+                Navigator.pushNamed(context, '/courses-manage');
+              },
+              title: "إدارة الدورات التدريبية", 
+              icon: Icons.class_outlined),
+           user!.role_id != 2 ? Container() : SettingItemWidget(
+               onPressed: () {
+                Navigator.pushNamed(context, '/profite-manage');
+              },
+              title: "إدارة الأرباح", 
+              icon: Icons.money),
+          user!.role_id != 2 && user!.role_id != 1 ? Container() :  SettingItemWidget(
+               onPressed: () {
+                Navigator.pushNamed(context, '/payment-manage');
+              },
+              title: "إدارة طرق الدفع", 
+              icon: Icons.payment_sharp),
+            SettingItemWidget(
+               onPressed: () {
+                Navigator.pushNamed(context, '/notifications');
+              },
+              title: "الاشعارات", 
+              icon: Icons.notifications),
+            SettingItemWidget(
+          onPressed: () async {
+            // Show confirmation dialog
+            final shouldLogout = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-
-          const SizedBox(height: 2,),
-
-          SettingItemWidget(
-            title: "تعديل الملف الشخصي", 
-            icon: Icons.edit,
-            onPressed: (){
-              user!.role_id != 2 && user!.role_id != 1 ? Navigator.pushNamed(context,'/roles')
-              : Navigator.pushNamed(context,'/edit-profile');
-            },
+          title: const Text('تسجيل الخروج'),
+          content: const Text('هل أنت متأكد من تسجيل الخروج؟'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('إلغاء'),
             ),
-         user!.role_id != 2 ? Container() : SettingItemWidget(
-            onPressed: () {
-              Navigator.pushNamed(context, '/levels-manage');
-            },
-            title: "إدارة المراحل الدراسية والمواد", 
-            icon: Icons.class_),
-          user!.role_id != 2 ? Container() :SettingItemWidget(
-            onPressed: () {
-              Navigator.pushNamed(context, '/schedule-manage');
-            },
-            title: "جدول دروسي", 
-            icon: Icons.schedule),
-         user!.role_id != 2 ? Container() : SettingItemWidget(
-            onPressed: () {
-              Navigator.pushNamed(context, '/courses-manage');
-            },
-            title: "إدارة الدورات التدريبية", 
-            icon: Icons.class_outlined),
-         user!.role_id != 2 ? Container() : SettingItemWidget(
-             onPressed: () {
-              Navigator.pushNamed(context, '/profite-manage');
-            },
-            title: "إدارة الأرباح", 
-            icon: Icons.money),
-        user!.role_id != 2 && user!.role_id != 1 ? Container() :  SettingItemWidget(
-             onPressed: () {
-              Navigator.pushNamed(context, '/payment-manage');
-            },
-            title: "إدارة طرق الدفع", 
-            icon: Icons.payment_sharp),
-          SettingItemWidget(
-             onPressed: () {
-              Navigator.pushNamed(context, '/notifications');
-            },
-            title: "الاشعارات", 
-            icon: Icons.notifications),
-          SettingItemWidget(
-  onPressed: () async {
-    // Show confirmation dialog
-    final shouldLogout = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+              ),
+              child: const Text(
+                'تسجيل الخروج',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
         ),
-        title: const Text('تسجيل الخروج'),
-        content: const Text('هل أنت متأكد من تسجيل الخروج؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).primaryColor,
-            ),
-            child: const Text(
-              'تسجيل الخروج',
-              style: TextStyle(color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (shouldLogout == true && context.mounted) {
-      await ref.read(authProvider.notifier).logout(context);
-    }
-  },
-  title: "تسجيل الخروج",
-  icon: Icons.logout,
-)
-          
-          
-          
-        ],
+            );
+        
+            if (shouldLogout == true && context.mounted) {
+        await ref.read(authProvider.notifier).logout(context);
+            }
+          },
+          title: "تسجيل الخروج",
+          icon: Icons.logout,
+        )
+            
+            
+            
+          ],
+        ),
       ),
     ));
     }, 

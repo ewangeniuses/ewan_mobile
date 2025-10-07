@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class OtpConfirmScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
+  final String type;
   
   const OtpConfirmScreen({
     super.key,
     required this.phoneNumber,
+    required this.type
   });
 
   @override
@@ -137,6 +139,7 @@ class _OtpConfirmScreenState extends ConsumerState<OtpConfirmScreen>
       if (isVerified) {
         _isNavigating = true;
         // Navigate directly to home on success
+        print("----> isVerified --> ${updatedState.valueOrNull?.verified}");
         _navigateToHome();
       } else {
         _showErrorDialog('رمز التحقق غير صحيح');
@@ -227,10 +230,18 @@ class _OtpConfirmScreenState extends ConsumerState<OtpConfirmScreen>
     _isNavigating = true;
     
     // Clear all routes and go to home
+    if(widget.type == 'reset'){
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/edit-phone',
+      (route) => false,
+    );
+    }else{
+
     Navigator.of(context).pushNamedAndRemoveUntil(
       '/home',
       (route) => false,
     );
+    }
     
     // Alternative if not using named routes:
     // Navigator.of(context).pushAndRemoveUntil(

@@ -321,6 +321,7 @@ String _selectedGender = 'male';
                                       MaterialPageRoute(
                                         builder: (_) =>  OtpConfirmScreen(
                                           phoneNumber: _phoneController.text,
+                                          type: "register",
                                         ),
                                       ),
                                     );

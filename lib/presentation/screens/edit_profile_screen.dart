@@ -73,7 +73,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       );
     }
 
-  if(authState!.profile!.profile_photo != null){
+  if( authState!.profile != null && authState!.profile!.profile_photo != null){
        return CircleAvatar(
         radius: 80,
         backgroundImage: AssetImage(authState!.profile!.profile_photo),
@@ -91,11 +91,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       final authState = ref.read(authProvider).value;
       _firstNameController.text = authState!.first_name;
       _lastNameController.text = authState!.last_name;
-      _phoneController.text = authState!.phone_number.split("-")[1];;
-      _bioController.text = authState!.profile!.user_bio;
-      _descriptionController.text = authState!.profile!.user_description;
+      _phoneController.text = authState!.phone_number;
+      _bioController.text = authState!.profile != null ? authState!.profile!.user_bio : "";
+      _descriptionController.text =  authState!.profile != null ? authState!.profile!.user_description : "";
 
-      _selectedCode = authState!.phone_number.split("-")[0];
+      // _selectedCode = authState!.phone_number.split("-")[0];
       _selectedNationality = authState!.nationality;
     // TODO: implement initState
 

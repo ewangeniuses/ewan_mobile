@@ -121,14 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => OtpConfirmScreen(
-                                  phoneNumber: '+974 1234 5678',
-                                ),
-                              ),
-                            );
+                          Navigator.pushNamed(context,'/send-phone');
                         },
                         child: const Text(
                           "نسيت كلمة المرور",

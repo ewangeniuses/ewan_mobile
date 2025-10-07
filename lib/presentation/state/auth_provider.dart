@@ -96,8 +96,9 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     try {
       // await storage.write(key: 'token', value: "18|adlfbdfbkirv;gv;igvfaih.ab");
     
-       await _repository.sendCode(phone);
-      
+     final user =  await _repository.sendCode(phone);
+
+        state = AsyncValue.data(user);
       
       
       

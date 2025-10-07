@@ -14,6 +14,8 @@ import 'package:ewan_mobile_app/presentation/screens/payment_method_manage_scree
 import 'package:ewan_mobile_app/presentation/screens/profite_manage_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/roles_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/schedule_screen.dart';
+import 'package:ewan_mobile_app/presentation/screens/send_phone_number_screen.dart';
+import 'package:ewan_mobile_app/presentation/screens/set_new_password_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/splash_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/teacher_orders_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/web_view_screen.dart';
@@ -53,6 +55,7 @@ class MyApp extends StatelessWidget {
         '/orders': (context) => const TeacherOrdersScreen(),
         '/my-lessons': (context) => const MyLessonsScreen(),
         '/edit-profile': (context) => const EditProfileScreen(),
+        '/edit-password': (context) => const SetNewPasswordScreen(),
         '/roles' : (context) => const RolesScreen(),
         '/levels-manage' : (context) =>  LevelsManageScreen(),
         '/classes-manage' : (context) =>  ClassesScreen(),
@@ -62,6 +65,7 @@ class MyApp extends StatelessWidget {
         '/courses-manage' : (context) =>  CoursesManageScreen(),
         '/profite-manage' : (context) =>  ProfiteManageScreen(),
         '/payment-manage' : (context) =>  PaymentMethodManageScreen(),
+        '/send-phone' : (context) =>  SendPhoneNumberScreen(),
         '/notifications' : (context) =>  NotificationsScreen(),
         '/webview' : (context) =>  WebViewScreen(),
 

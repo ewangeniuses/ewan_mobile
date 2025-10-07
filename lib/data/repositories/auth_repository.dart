@@ -89,9 +89,9 @@ Future<UserModel> verifyCode(int otp,int user_id) async {
   }
 }
 
-Future<int> sendCode(String phone) async {
+Future<UserModel> sendCode(String phone) async {
   try {
-      final token = await storage.read(key: 'token');
+      // final token = await storage.read(key: 'token');
     final response = await _api.post(
       ApiEndpoints.sendCode,
       {
@@ -99,28 +99,19 @@ Future<int> sendCode(String phone) async {
        },
       Options(
         headers: {
-          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
       ),
     );
 
-    // Laravel usually returns { "user": {...}, "token": "..." }
-    if(response.statusCode == 200){
-    // final token = response.data['token'];
-    // await storage.write(key: 'token', value: token);
 
-    return 200;
-
-    }else {
-      print("somtthing wrong");
-      return 500;
-    }
-    // final user = UserModel.fromJson(data['user']);
+    final data = response.data;
+    final user = UserModel.fromJson(data['user']);
 
     // Save token locally
     
-    
+    return user;
     
   } on DioException catch (e) {
     final msg = e.response?.data ?? e.message;
