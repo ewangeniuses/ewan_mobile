@@ -11,6 +11,34 @@ class SubjectsRepository {
   final storage = FlutterSecureStorage();
 
 
+  Future<void> updateSubject(subject) async {
+    try {
+      // Call API to update subject
+      // final response =  await _api.put(
+      //     "${ApiEndpoints.updateSubject}/${subject.id}", // replace with your update subject endpoint
+      //      {
+      //       "name": subject.name,
+      //       "class_id": subject.classId,
+      //       "level_id": subject.levelId,
+      //      },
+      //      Options(
+      //       headers: {
+      //         'Accept': 'application/json',
+      //       },
+      //     ),
+      //   );
+
+      // if (response.statusCode != 200) {
+      //   throw Exception("Failed to update subject");
+      // }
+      print("Updating subjects: $subject");
+
+      await Future.delayed(const Duration(seconds: 2)); // simulate API call
+    } on DioException catch (e) {
+      final msg = e.response?.data ?? e.message;
+      throw Exception("Update subject failed: $msg");
+    }
+  }
 
   Future<List<SubjectModel>> getSubjects() async {
     
@@ -21,12 +49,29 @@ class SubjectsRepository {
     final response = [
       {
         "id": 1,
-        "title": "رياضيات",
+        "name": "رياضيات",
+         "class_id": 3,
+        "level_id": 1,
+      },
+      {
+        "id": 2,
+        "name": "فيزياء",
+        "class_id": 3,
+        "level_id": 1,
       
       },
       {
         "id": 2,
-        "title": "فيزياء",
+        "name": "فيزياء",
+        "class_id": 2,
+        "level_id": 1,
+      
+      },
+      {
+        "id": 2,
+        "name": "فيزياء",
+        "class_id": 4,
+        "level_id": 2,
       
       },
     ];

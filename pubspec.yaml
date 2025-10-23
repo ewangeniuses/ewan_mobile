@@ -50,6 +50,11 @@ dependencies:
   fl_chart: ^1.1.1
   webview_flutter: ^4.4.2
   shimmer_animation: ^2.2.2
+  open_filex: ^4.7.0
+  pdfx: ^2.9.2
+  http: ^1.5.0
+  path_provider: ^2.1.5
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:

@@ -24,14 +24,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   List<Widget> _getScreens(role) {
     switch (role) {
-      case 1:
+      case 2:
         return [
           StudentHomeSection(),
           const MyLessonsScreen(),
           const ProfileScreen(),
         
         ];
-      case 2:
+      case 3:
         return [
           TeacherHomeSection(),
           const MyLessonsScreen(),
@@ -49,14 +49,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   List<BottomNavigationBarItem> _getNavItems(role) {
     switch (role) {
-      case 1:
+      case 2:
         return const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
           BottomNavigationBarItem(icon: Icon(Icons.book), label: "My Lessons"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
          
         ];
-      case 2:
+      case 3:
         return const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
        BottomNavigationBarItem(icon: Icon(Icons.schedule), label: "My Lessons"),
@@ -155,7 +155,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   );
                                 });
                                 // ✅ Must still return a widget
-                                return const SizedBox.shrink();
+                                return Scaffold(
+                                  body: Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                    Icon(Icons.error_outline, color: Colors.red, size: 64),
+                                    SizedBox(height: 16),
+                                    Text(
+                                      'Something went wrong!',
+                                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      '$err',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: Colors.grey),
+                                    ),
+                                    SizedBox(height: 16),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                      // Retry logic or navigation
+                                      ref.refresh(authProvider);
+                                      },
+                                      child: Text('Retry'),
+                                    ),
+                                    ],
+                                  ),
+                                  ),
+                                );
                               },
 );
     

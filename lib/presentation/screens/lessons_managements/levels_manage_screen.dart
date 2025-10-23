@@ -1,851 +1,268 @@
+import 'package:ewan_mobile_app/data/models/subject_model.dart';
+import 'package:ewan_mobile_app/presentation/state/subjects_provider.dart';
+import 'package:ewan_mobile_app/presentation/widgets/subject_shimmer_widget.dart';
+import 'package:ewan_mobile_app/presentation/widgets/subjects_manage_summer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// Data Models
-class Subject {
-  String id;
-  String name;
-  String? description;
 
-  Subject({required this.id, required this.name, this.description});
-}
 
 class SchoolClass {
-  String id;
+  int id;
   String name;
-  List<Subject> subjects;
+  int levelId;
+  List<SubjectTemplate> availableSubjects;
 
-  SchoolClass({required this.id, required this.name, required this.subjects});
+  SchoolClass({
+    required this.id,
+    required this.name,
+    required this.levelId,
+    required this.availableSubjects,
+  });
 }
 
 class EducationLevel {
-  String id;
+  int id;
   String name;
-  List<SchoolClass> classes;
 
-  EducationLevel({required this.id, required this.name, required this.classes});
+  EducationLevel({required this.id, required this.name});
+}
+
+class SubjectTemplate {
+  int id;
+  String name;
+
+
+  SubjectTemplate({
+    required this.id,
+    required this.name,
+
+  });
 }
 
 // Dummy Data
 List<EducationLevel> levelsData = [
-  EducationLevel(
-    id: '1',
-    name: 'المرحلة الابتدائية',
-    classes: [
-      SchoolClass(
-        id: '1-1',
-        name: 'الصف الرابع',
-        subjects: [
-          Subject(id: '1-1-1', name: 'رياضيات', description: 'الجبر والهندسة الأساسية'),
-          Subject(id: '1-1-2', name: 'لغة عربية', description: 'القراءة والكتابة'),
-          Subject(id: '1-1-3', name: 'علوم', description: 'علوم الطبيعة'),
-        ],
-      ),
-      SchoolClass(
-        id: '1-2',
-        name: 'الصف الخامس',
-        subjects: [
-          Subject(id: '1-2-1', name: 'رياضيات'),
-          Subject(id: '1-2-2', name: 'لغة عربية'),
-          Subject(id: '1-2-3', name: 'علوم'),
-          Subject(id: '1-2-4', name: 'لغة إنجليزية'),
-        ],
-      ),
+  EducationLevel(id: 1, name: 'المرحلة الابتدائية'),
+  EducationLevel(id: 2, name: 'المرحلة المتوسطة'),
+  EducationLevel(id: 3, name: 'المرحلة الثانوية'),
+];
+
+List<SchoolClass> classesData = [
+  SchoolClass(
+    id: 1,
+    name: 'الصف الرابع',
+    levelId: 1,
+    availableSubjects: [
+      SubjectTemplate(id: 1, name: 'رياضيات'),
+      SubjectTemplate(id: 2, name: 'لغة عربية',),
+      SubjectTemplate(id: 3, name: 'علوم'),
+      SubjectTemplate(id: 4, name: 'لغة إنجليزية'),
+      SubjectTemplate(id: 5, name: 'تربية إسلامية'),
+      SubjectTemplate(id: 6, name: 'تاريخ'),
     ],
   ),
-  EducationLevel(
-    id: '2',
-    name: 'المرحلة المتوسطة',
-    classes: [
-      SchoolClass(
-        id: '2-1',
-        name: 'الصف الأول المتوسط',
-        subjects: [
-          Subject(id: '2-1-1', name: 'رياضيات'),
-          Subject(id: '2-1-2', name: 'فيزياء'),
-          Subject(id: '2-1-3', name: 'كيمياء'),
-        ],
-      ),
+  SchoolClass(
+    id: 2,
+    name: 'الصف الخامس',
+    levelId: 1,
+    availableSubjects: [
+      SubjectTemplate(id: 7, name: 'رياضيات'),
+      SubjectTemplate(id: 8, name: 'لغة عربية'),
+      SubjectTemplate(id: 9, name: 'علوم'),
+      SubjectTemplate(id: 10, name: 'لغة إنجليزية'),
+      SubjectTemplate(id: 11, name: 'تربية إسلامية'),
+      SubjectTemplate(id: 12, name: 'جغرافيا'),
     ],
   ),
-  EducationLevel(
-    id: '3',
-    name: 'المرحلة الثانوية',
-    classes: [
-      SchoolClass(
-        id: '3-1',
-        name: 'الصف الأول الثانوي',
-        subjects: [
-          Subject(id: '3-1-1', name: 'رياضيات متقدمة'),
-          Subject(id: '3-1-2', name: 'فيزياء'),
-          Subject(id: '3-1-3', name: 'كيمياء'),
-          Subject(id: '3-1-4', name: 'أحياء'),
-        ],
-      ),
+  SchoolClass(
+    id: 3,
+    name: 'الصف الأول ',
+    levelId: 2,
+    availableSubjects: [
+      SubjectTemplate(id: 13, name: 'رياضيات'),
+      SubjectTemplate(id: 14, name: 'فيزياء'),
+      SubjectTemplate(id: 15, name: 'كيمياء'),
+      SubjectTemplate(id: 16, name: 'أحياء'),
+      SubjectTemplate(id: 17, name: 'لغة عربية'),
+      SubjectTemplate(id: 18, name: 'لغة إنجليزية'),
+    ],
+  ),
+  SchoolClass(
+    id: 4,
+    name: 'الصف الأول ',
+    levelId: 3,
+    availableSubjects: [
+      SubjectTemplate(id: 19, name: 'رياضيات متقدمة'),
+      SubjectTemplate(id: 20, name: 'فيزياء'),
+      SubjectTemplate(id: 21, name: 'كيمياء'),
+      SubjectTemplate(id: 22, name: 'أحياء'),
+      SubjectTemplate(id: 23, name: 'لغة عربية'),
+      SubjectTemplate(id: 24, name: 'لغة إنجليزية'),
+      SubjectTemplate(id: 25, name: 'حاسوب'),
     ],
   ),
 ];
 
-class LevelsManageScreen extends StatefulWidget {
-  const LevelsManageScreen({super.key});
+
+class SubjectsManageScreen extends ConsumerStatefulWidget {
+  const SubjectsManageScreen({super.key});
 
   @override
-  State<LevelsManageScreen> createState() => _LevelsManageScreenState();
+  ConsumerState<SubjectsManageScreen> createState() => _SubjectsManageScreenState();
 }
 
-class _LevelsManageScreenState extends State<LevelsManageScreen> {
+class _SubjectsManageScreenState extends ConsumerState<SubjectsManageScreen> {
+  int? selectedLevelId;
+  int? selectedClassId;
+
+  List<SubjectModel> get filteredSubjects {
+    final SubjectState = ref.watch(subjectsProvider).value ?? [];
+    return SubjectState.where((subject) {
+      if (selectedLevelId != null && subject.levelId != selectedLevelId) {
+        return false;
+      }
+      if (selectedClassId != null && subject.classId != selectedClassId) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+   final SubjectState = ref.watch(subjectsProvider).value ?? [];
+   final subjectS = ref.watch(subjectsProvider);
 
-    return Scaffold(
+    return subjectS.when(data: (data) {
+      return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.save),
+            onPressed: () {
+              // Implement save functionality here
+              print("Saved subjects: ${SubjectState.map((s) => s.id).toList()}");
+              ref.read(subjectsProvider.notifier).updateSubject().then((_) {
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("تم حفظ التغييرات"),
+                ),
+              );
+              });
+            },
+            tooltip: 'حفظ',
+          ),
+        ],
         title: const Text(
-          "إدارة المراحل الدراسية",
+          "إدارة المواد الدراسية",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: theme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: levelsData.isEmpty
-          ? _buildEmptyState(theme)
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: levelsData.length,
-              itemBuilder: (context, index) {
-                final level = levelsData[index];
-                return _LevelCard(
-                  level: level,
-                  onTap: () => _navigateToClasses(level),
-                  onEdit: () => _editLevel(level),
-                  onDelete: () => _deleteLevel(level),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addLevel,
-        backgroundColor: theme.primaryColor,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text("إضافة مرحلة دراسية"),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(ThemeData theme) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      body: Column(
         children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              color: theme.primaryColor.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.school_outlined,
-              size: 60,
-              color: theme.primaryColor,
-            ),
+          _buildFilters(theme),
+          Expanded(
+            child: filteredSubjects.isEmpty
+                ? _buildEmptyState(theme)
+          
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: filteredSubjects.length,
+                    itemBuilder: (context, index) {
+                      final subject = filteredSubjects[index];
+                      return _SubjectCard(
+                        subject: subject,
+                        onDelete: () => _deleteSubject(subject),
+                      );
+                    },
+                  ),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            "لا توجد مراحل دراسية",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1E293B),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "ابدأ بإضافة مرحلة دراسية جديدة",
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-            ),
-          ),
+          
         ],
       ),
-    );
-  }
-
-  void _navigateToClasses(EducationLevel level) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ClassesManageScreen(level: level),
-      ),
-    ).then((_) => setState(() {}));
-  }
-
-  void _addLevel() {
-    showDialog(
-      context: context,
-      builder: (context) => _LevelFormDialog(
-        onSave: (name) {
-          setState(() {
-            levelsData.add(EducationLevel(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              name: name,
-              classes: [],
-            ));
-          });
-        },
-      ),
-    );
-  }
-
-  void _editLevel(EducationLevel level) {
-    showDialog(
-      context: context,
-      builder: (context) => _LevelFormDialog(
-        initialName: level.name,
-        onSave: (name) {
-          setState(() {
-            level.name = name;
-          });
-        },
-      ),
-    );
-  }
-
-  void _deleteLevel(EducationLevel level) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('تأكيد الحذف'),
-        content: Text('هل أنت متأكد من حذف "${level.name}"؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: TextStyle(color: Colors.grey.shade600)),
-          ),
-          TextButton(
-            onPressed: () {
-              setState(() => levelsData.remove(level));
-              Navigator.pop(context);
-            },
-            child: const Text('حذف', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Level Card Widget
-class _LevelCard extends StatelessWidget {
-  final EducationLevel level;
-  final VoidCallback onTap;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _LevelCard({
-    required this.level,
-    required this.onTap,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final classCount = level.classes.length;
-    final subjectCount = level.classes.fold(0, (sum, c) => sum + c.subjects.length);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: theme.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.school_rounded,
-                      color: theme.primaryColor,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          level.name,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E293B),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "$classCount صف • $subjectCount مادة",
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuButton(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        onTap: onEdit,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.edit_outlined, size: 20),
-                            SizedBox(width: 12),
-                            Text('تعديل'),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem(
-                        onTap: onDelete,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                            SizedBox(width: 12),
-                            Text('حذف', style: TextStyle(color: Colors.red)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              if (classCount > 0) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: level.classes.take(3).map((schoolClass) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: theme.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        schoolClass.name,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.primaryColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Level Form Dialog
-class _LevelFormDialog extends StatefulWidget {
-  final String? initialName;
-  final Function(String) onSave;
-
-  const _LevelFormDialog({this.initialName, required this.onSave});
-
-  @override
-  State<_LevelFormDialog> createState() => _LevelFormDialogState();
-}
-
-class _LevelFormDialogState extends State<_LevelFormDialog> {
-  late TextEditingController _nameController;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(widget.initialName == null ? 'إضافة مرحلة دراسية' : 'تعديل المرحلة'),
-      content: TextField(
-        controller: _nameController,
-        decoration: const InputDecoration(
-          labelText: 'اسم المرحلة',
-          hintText: 'مثال: المرحلة الابتدائية',
-          border: OutlineInputBorder(),
-        ),
-        textAlign: TextAlign.right,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('إلغاء', style: TextStyle(color: Colors.grey.shade600)),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            if (_nameController.text.trim().isNotEmpty) {
-              widget.onSave(_nameController.text.trim());
-              Navigator.pop(context);
-            }
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).primaryColor,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('حفظ'),
-        ),
-      ],
-    );
-  }
-}
-
-// Classes Management Screen
-class ClassesManageScreen extends StatefulWidget {
-  final EducationLevel level;
-
-  const ClassesManageScreen({super.key, required this.level});
-
-  @override
-  State<ClassesManageScreen> createState() => _ClassesManageScreenState();
-}
-
-class _ClassesManageScreenState extends State<ClassesManageScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          widget.level.name,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: theme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: widget.level.classes.isEmpty
-          ? _buildEmptyState(theme)
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: widget.level.classes.length,
-              itemBuilder: (context, index) {
-                final schoolClass = widget.level.classes[index];
-                return _ClassCard(
-                  schoolClass: schoolClass,
-                  onTap: () => _navigateToSubjects(schoolClass),
-                  onEdit: () => _editClass(schoolClass),
-                  onDelete: () => _deleteClass(schoolClass),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addClass,
-        backgroundColor: theme.primaryColor,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text("إضافة صف"),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(ThemeData theme) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              color: theme.primaryColor.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.class_outlined,
-              size: 60,
-              color: theme.primaryColor,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            "لا توجد صفوف",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1E293B),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "ابدأ بإضافة صف دراسي جديد",
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _navigateToSubjects(SchoolClass schoolClass) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => SubjectsManageScreen(schoolClass: schoolClass),
-      ),
-    ).then((_) => setState(() {}));
-  }
-
-  void _addClass() {
-    showDialog(
-      context: context,
-      builder: (context) => _ClassFormDialog(
-        onSave: (name) {
-          setState(() {
-            widget.level.classes.add(SchoolClass(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              name: name,
-              subjects: [],
-            ));
-          });
-        },
-      ),
-    );
-  }
-
-  void _editClass(SchoolClass schoolClass) {
-    showDialog(
-      context: context,
-      builder: (context) => _ClassFormDialog(
-        initialName: schoolClass.name,
-        onSave: (name) {
-          setState(() {
-            schoolClass.name = name;
-          });
-        },
-      ),
-    );
-  }
-
-  void _deleteClass(SchoolClass schoolClass) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('تأكيد الحذف'),
-        content: Text('هل أنت متأكد من حذف "${schoolClass.name}"؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: TextStyle(color: Colors.grey.shade600)),
-          ),
-          TextButton(
-            onPressed: () {
-              setState(() => widget.level.classes.remove(schoolClass));
-              Navigator.pop(context);
-            },
-            child: const Text('حذف', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Class Card Widget
-class _ClassCard extends StatelessWidget {
-  final SchoolClass schoolClass;
-  final VoidCallback onTap;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _ClassCard({
-    required this.schoolClass,
-    required this.onTap,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final subjectCount = schoolClass.subjects.length;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: theme.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.class_rounded,
-                      color: theme.primaryColor,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          schoolClass.name,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E293B),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "$subjectCount مادة دراسية",
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuButton(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        onTap: onEdit,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.edit_outlined, size: 20),
-                            SizedBox(width: 12),
-                            Text('تعديل'),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem(
-                        onTap: onDelete,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                            SizedBox(width: 12),
-                            Text('حذف', style: TextStyle(color: Colors.red)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              if (subjectCount > 0) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: schoolClass.subjects.take(4).map((subject) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.blue.shade200),
-                      ),
-                      child: Text(
-                        subject.name,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.blue.shade700,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Class Form Dialog
-class _ClassFormDialog extends StatefulWidget {
-  final String? initialName;
-  final Function(String) onSave;
-
-  const _ClassFormDialog({this.initialName, required this.onSave});
-
-  @override
-  State<_ClassFormDialog> createState() => _ClassFormDialogState();
-}
-
-class _ClassFormDialogState extends State<_ClassFormDialog> {
-  late TextEditingController _nameController;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(widget.initialName == null ? 'إضافة صف دراسي' : 'تعديل الصف'),
-      content: TextField(
-        controller: _nameController,
-        decoration: const InputDecoration(
-          labelText: 'اسم الصف',
-          hintText: 'مثال: الصف الأول',
-          border: OutlineInputBorder(),
-        ),
-        textAlign: TextAlign.right,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('إلغاء', style: TextStyle(color: Colors.grey.shade600)),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            if (_nameController.text.trim().isNotEmpty) {
-              widget.onSave(_nameController.text.trim());
-              Navigator.pop(context);
-            }
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).primaryColor,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('حفظ'),
-        ),
-      ],
-    );
-  }
-}
-
-// Subjects Management Screen
-class SubjectsManageScreen extends StatefulWidget {
-  final SchoolClass schoolClass;
-
-  const SubjectsManageScreen({super.key, required this.schoolClass});
-
-  @override
-  State<SubjectsManageScreen> createState() => _SubjectsManageScreenState();
-}
-
-class _SubjectsManageScreenState extends State<SubjectsManageScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          widget.schoolClass.name,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: theme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: widget.schoolClass.subjects.isEmpty
-          ? _buildEmptyState(theme)
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: widget.schoolClass.subjects.length,
-              itemBuilder: (context, index) {
-                final subject = widget.schoolClass.subjects[index];
-                return _SubjectCard(
-                  subject: subject,
-                  onEdit: () => _editSubject(subject),
-                  onDelete: () => _deleteSubject(subject),
-                );
-              },
-            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addSubject,
         backgroundColor: theme.primaryColor,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
         label: const Text("إضافة مادة"),
+      ),
+    );
+     }, 
+     error: (err, stack) {
+      return Scaffold(
+        body: Center(
+          child: Text('Error: $err'),
+        ),
+      );
+     },
+     loading: () => SubjectManageShimmer()
+     );
+  }
+
+  Widget _buildFilters(ThemeData theme) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'تصفية حسب:',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _FilterChip(
+                  label: selectedLevelId == null
+                      ? 'المرحلة الدراسية'
+                      : levelsData.firstWhere((l) => l.id == selectedLevelId).name,
+                  isSelected: selectedLevelId != null,
+                  icon: Icons.school_outlined,
+                  onTap: () => _showLevelFilter(),
+                  onClear: selectedLevelId != null
+                      ? () {
+                          setState(() {
+                            selectedLevelId = null;
+                            selectedClassId = null;
+                          });
+                        }
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _FilterChip(
+                  label: selectedClassId == null
+                      ? 'الصف الدراسي'
+                      : classesData.firstWhere((c) => c.id == selectedClassId).name,
+                  isSelected: selectedClassId != null,
+                  icon: Icons.class_outlined,
+                  onTap: () => _showClassFilter(),
+                  onClear: selectedClassId != null
+                      ? () {
+                          setState(() {
+                            selectedClassId = null;
+                          });
+                        }
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -890,40 +307,127 @@ class _SubjectsManageScreenState extends State<SubjectsManageScreen> {
     );
   }
 
+  void _showLevelFilter() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'اختر المرحلة الدراسية',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...levelsData.map((level) {
+              final isSelected = selectedLevelId == level.id;
+              return ListTile(
+                leading: Icon(
+                  isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                  color: isSelected ? Theme.of(context).primaryColor : Colors.grey,
+                ),
+                title: Text(level.name),
+                onTap: () {
+                  setState(() {
+                    selectedLevelId = level.id;
+                    selectedClassId = null;
+                  });
+                  Navigator.pop(context);
+                },
+              );
+            }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showClassFilter() {
+    final availableClasses = selectedLevelId == null
+        ? classesData
+        : classesData.where((c) => c.levelId == selectedLevelId).toList();
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'اختر الصف الدراسي',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (availableClasses.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(
+                  child: Text('اختر المرحلة الدراسية أولاً'),
+                ),
+              )
+            else
+              ...availableClasses.map((schoolClass) {
+                final isSelected = selectedClassId == schoolClass.id;
+                return ListTile(
+                  leading: Icon(
+                    isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                    color: isSelected ? Theme.of(context).primaryColor : Colors.grey,
+                  ),
+                  title: Text(schoolClass.name),
+                  onTap: () {
+                    setState(() {
+                      selectedClassId = schoolClass.id;
+                    });
+                    Navigator.pop(context);
+                  },
+                );
+              }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _addSubject() {
-    showDialog(
-      context: context,
-      builder: (context) => _SubjectFormDialog(
-        onSave: (name, description) {
-          setState(() {
-            widget.schoolClass.subjects.add(Subject(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              name: name,
-              description: description,
-            ));
-          });
-        },
+     final SubjectState = ref.watch(subjectsProvider).value ?? [];
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => _SelectSubjectFlow(
+          onSubjectSelected: (levelId, classId, subjectTemplate) {
+            setState(() {
+              SubjectState.add(SubjectModel(
+                id: subjectTemplate.id,
+                name: subjectTemplate.name,
+              
+                levelId: levelId,
+                classId: classId,
+              ));
+            });
+          },
+        ),
       ),
     );
   }
 
-  void _editSubject(Subject subject) {
-    showDialog(
-      context: context,
-      builder: (context) => _SubjectFormDialog(
-        initialName: subject.name,
-        initialDescription: subject.description,
-        onSave: (name, description) {
-          setState(() {
-            subject.name = name;
-            subject.description = description;
-          });
-        },
-      ),
-    );
-  }
-
-  void _deleteSubject(Subject subject) {
+  void _deleteSubject(SubjectModel subject) {
+     final SubjectState = ref.watch(subjectsProvider).value ?? [];
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -937,7 +441,7 @@ class _SubjectsManageScreenState extends State<SubjectsManageScreen> {
           ),
           TextButton(
             onPressed: () {
-              setState(() => widget.schoolClass.subjects.remove(subject));
+              setState(() => SubjectState.remove(subject));
               Navigator.pop(context);
             },
             child: const Text('حذف', style: TextStyle(color: Colors.red)),
@@ -948,21 +452,90 @@ class _SubjectsManageScreenState extends State<SubjectsManageScreen> {
   }
 }
 
+// Filter Chip Widget
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final IconData icon;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
+
+  const _FilterChip({
+    required this.label,
+    required this.isSelected,
+    required this.icon,
+    required this.onTap,
+    this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? theme.primaryColor.withOpacity(0.1)
+              : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? theme.primaryColor : Colors.grey.shade300,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected ? theme.primaryColor : Colors.grey.shade600,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  color: isSelected ? theme.primaryColor : Colors.grey.shade700,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (onClear != null)
+              GestureDetector(
+                onTap: onClear,
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: theme.primaryColor,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // Subject Card Widget
 class _SubjectCard extends StatelessWidget {
-  final Subject subject;
-  final VoidCallback onEdit;
+  final SubjectModel subject;
   final VoidCallback onDelete;
 
   const _SubjectCard({
     required this.subject,
-    required this.onEdit,
     required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final level = levelsData.firstWhere((l) => l.id == subject.levelId);
+    final schoolClass = classesData.firstWhere((c) => c.id == subject.classId);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -979,70 +552,104 @@ class _SubjectCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.menu_book_rounded,
-                color: Colors.blue.shade600,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    subject.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
-                    ),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  if (subject.description != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subject.description!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            PopupMenuButton(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  onTap: onEdit,
-                  child: const Row(
+                  child: Icon(
+                    Icons.menu_book_rounded,
+                    color: Colors.blue.shade600,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.edit_outlined, size: 20),
-                      SizedBox(width: 12),
-                      Text('تعديل'),
+                      Text(
+                        subject.name,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E293B),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                   
                     ],
                   ),
                 ),
-                PopupMenuItem(
-                  onTap: onDelete,
-                  child: const Row(
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: theme.primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                      SizedBox(width: 12),
-                      Text('حذف', style: TextStyle(color: Colors.red)),
+                      Icon(
+                        Icons.school_rounded,
+                        size: 14,
+                        color: theme.primaryColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        level.name,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.primaryColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.blue.shade200),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.class_rounded,
+                        size: 14,
+                        color: Colors.blue.shade700,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        schoolClass.name,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.blue.shade700,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1055,94 +662,431 @@ class _SubjectCard extends StatelessWidget {
   }
 }
 
-// Subject Form Dialog
-class _SubjectFormDialog extends StatefulWidget {
-  final String? initialName;
-  final String? initialDescription;
-  final Function(String, String?) onSave;
+// Select Subject Flow - Step-by-step selection
+class _SelectSubjectFlow extends StatefulWidget {
+  final Function(int levelId, int classId, SubjectTemplate subject) onSubjectSelected;
 
-  const _SubjectFormDialog({
-    this.initialName,
-    this.initialDescription,
-    required this.onSave,
-  });
+  const _SelectSubjectFlow({required this.onSubjectSelected});
 
   @override
-  State<_SubjectFormDialog> createState() => _SubjectFormDialogState();
+  State<_SelectSubjectFlow> createState() => _SelectSubjectFlowState();
 }
 
-class _SubjectFormDialogState extends State<_SubjectFormDialog> {
-  late TextEditingController _nameController;
-  late TextEditingController _descriptionController;
+class _SelectSubjectFlowState extends State<_SelectSubjectFlow> {
+  int _currentStep = 0;
+  int? _selectedLevelId;
+  int? _selectedClassId;
 
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.initialName);
-    _descriptionController = TextEditingController(text: widget.initialDescription);
+  List<SchoolClass> get availableClasses {
+    if (_selectedLevelId == null) return [];
+    return classesData.where((c) => c.levelId == _selectedLevelId).toList();
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
+  List<SubjectTemplate> get availableSubjects {
+    if (_selectedClassId == null) return [];
+    final schoolClass = classesData.firstWhere((c) => c.id == _selectedClassId);
+    return schoolClass.availableSubjects;
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(widget.initialName == null ? 'إضافة مادة دراسية' : 'تعديل المادة'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'اسم المادة',
-                hintText: 'مثال: رياضيات',
-                border: OutlineInputBorder(),
-              ),
-              textAlign: TextAlign.right,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'الوصف (اختياري)',
-                hintText: 'وصف المادة الدراسية',
-                border: OutlineInputBorder(),
-              ),
-              textAlign: TextAlign.right,
-              maxLines: 3,
-            ),
-          ],
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text(
+          "إضافة مادة دراسية",
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        backgroundColor: theme.primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('إلغاء', style: TextStyle(color: Colors.grey.shade600)),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            if (_nameController.text.trim().isNotEmpty) {
-              widget.onSave(
-                _nameController.text.trim(),
-                _descriptionController.text.trim().isEmpty
-                    ? null
-                    : _descriptionController.text.trim(),
-              );
-              Navigator.pop(context);
-            }
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).primaryColor,
-            foregroundColor: Colors.white,
+      body: Column(
+        children: [
+          _buildStepIndicator(theme),
+          Expanded(
+            child: _buildCurrentStep(theme),
           ),
-          child: const Text('حفظ'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepIndicator(ThemeData theme) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      child: Row(
+        children: [
+          _buildStepCircle(1, 'المرحلة', _currentStep >= 0, theme),
+          Expanded(child: _buildStepLine(_currentStep >= 1, theme)),
+          _buildStepCircle(2, 'الصف', _currentStep >= 1, theme),
+          Expanded(child: _buildStepLine(_currentStep >= 2, theme)),
+          _buildStepCircle(3, 'المادة', _currentStep >= 2, theme),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepCircle(int step, String label, bool isActive, ThemeData theme) {
+    return Column(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isActive ? theme.primaryColor : Colors.grey.shade300,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Text(
+              '$step',
+              style: TextStyle(
+                color: isActive ? Colors.white : Colors.grey.shade600,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+            color: isActive ? theme.primaryColor : Colors.grey.shade600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStepLine(bool isActive, ThemeData theme) {
+    return Container(
+      height: 2,
+      margin: const EdgeInsets.only(bottom: 28),
+      color: isActive ? theme.primaryColor : Colors.grey.shade300,
+    );
+  }
+
+  Widget _buildCurrentStep(ThemeData theme) {
+    switch (_currentStep) {
+      case 0:
+        return _buildLevelSelection(theme);
+      case 1:
+        return _buildClassSelection(theme);
+      case 2:
+        return _buildSubjectSelection(theme);
+      default:
+        return const SizedBox();
+    }
+  }
+
+  Widget _buildLevelSelection(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'اختر المرحلة الدراسية',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: levelsData.length,
+            itemBuilder: (context, index) {
+              final level = levelsData[index];
+              final classCount = classesData.where((c) => c.levelId == level.id).length;
+              
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      _selectedLevelId = level.id;
+                      _currentStep = 1;
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: theme.primaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.school_rounded,
+                            color: theme.primaryColor,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                level.name,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E293B),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$classCount صف دراسي',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 20,
+                          color: Colors.grey.shade400,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildClassSelection(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'اختر الصف الدراسي',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: availableClasses.length,
+            itemBuilder: (context, index) {
+              final schoolClass = availableClasses[index];
+              final subjectCount = schoolClass.availableSubjects.length;
+              
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      _selectedClassId = schoolClass.id;
+                      _currentStep = 2;
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: theme.primaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.class_rounded,
+                            color: theme.primaryColor,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                schoolClass.name,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E293B),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$subjectCount مادة دراسية',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 20,
+                          color: Colors.grey.shade400,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSubjectSelection(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'اختر المادة الدراسية',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: availableSubjects.length,
+            itemBuilder: (context, index) {
+              final subjectTemplate = availableSubjects[index];
+              
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: InkWell(
+                  onTap: () {
+                    widget.onSubjectSelected(
+                      _selectedLevelId!,
+                      _selectedClassId!,
+                      subjectTemplate,
+                    );
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('تمت إضافة "${subjectTemplate.name}" بنجاح'),
+                        backgroundColor: Colors.green,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.menu_book_rounded,
+                            color: Colors.blue.shade600,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                subjectTemplate.name,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E293B),
+                                ),
+                              ),
+                           
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.add_circle_outline,
+                          size: 24,
+                          color: theme.primaryColor,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ],
     );

@@ -29,7 +29,7 @@ class TeachersRepository {
     "email_verified_at": null,
     "role_id": 3,
     "gender": "male",
-    "nationality": "Sudanase",
+    "nationality": "Sudanese",
             
     "verification_code": null,
     "social_provider": null,
@@ -39,7 +39,7 @@ class TeachersRepository {
     "profile_image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
     "reviews": [],
     "rating": 4.8,
-    "nationality": "saudi",
+   
     "bio": "مدرس رياضيات خبرة 8 سنوات، متخصص في المرحلة الثانوية والجامعية",
     
     "total_students": 120,
@@ -74,38 +74,15 @@ class TeachersRepository {
                 "group_hour_price": 80.00,
                 "max_group_size": 5,
                 "min_group_size": 2,
-               
-            
-            "teacher_levels" : [
-                   { 
-                    "id": 1,
-                    "teacher_id": 5,
-                    "title" : "المرحلة المتوسطة"
-                }
-                   
-                   
-            ],
-            "teacher_classes": [
-                {
-                    "id": 3,
-                    "teacher_id": 5,
-                    "title" : "الصف الخامس",
-                    "level_id" : 1,
-                  
-                },
-                {
-                    "id": 4,
-                    "teacher_id": 5,
-                    "title" : "الصف الرابع",
-                    "level_id" : 1
-                }
-            ],
               "teacher_subjects": [
                 {
                     "id": 1,
                     "teacher_id": 5,
-                     "title" : "رياضيات",
+                    "title" : "رياضيات",
                     "class_id" : 3,
+                    "class_level_id" : 1,
+                    "class_level_title" : "المرحلة الابتدائية",
+                    "class_title" : "الصف الخامس",
                     "category_id" : 2,
                     "hourly_rate": null,
                     "proficiency": null,
@@ -114,9 +91,51 @@ class TeachersRepository {
                 {
                     "id": 2,
                     "teacher_id": 5,
-                    "class_id" : 3,
-                     "title" : "كيمياء",
-                      "category_id" : 1,
+                    "title" : "رياضيات متقدمة",
+                    "class_id" : 4,
+                    "class_level_id" : 1,
+                    "class_level_title" : "المرحلة المتوسطة",
+                    "class_title" : "الصف الاول",
+                    "category_id" : 3,
+                    "hourly_rate": null,
+                    "proficiency": null,
+                   
+                },
+                {
+                    "id": 3,
+                    "teacher_id": 5,
+                    "title" : "علوم",
+                    "class_id" : 4,
+                    "class_level_id" : 1,
+                    "class_level_title" : "المرحلة المتوسطة",
+                    "class_title" : "الصف الاول",
+                    "category_id" : 3,
+                    "hourly_rate": null,
+                    "proficiency": null,
+                   
+                },
+                {
+                    "id": 4,
+                    "teacher_id": 5,
+                    "title" : "لغة انجليزية",
+                    "class_id" : 4,
+                    "class_level_id" : 1,
+                    "class_level_title" : "المرحلة المتوسطة",
+                    "class_title" : "الصف الاول",
+                    "category_id" : 3,
+                    "hourly_rate": null,
+                    "proficiency": null,
+                   
+                },
+                {
+                    "id": 5,
+                    "teacher_id": 5,
+                    "title" : "مهارات حياتية",
+                    "class_id" : 4,
+                    "class_level_id" : 1,
+                    "class_level_title" : "المرحلة المتوسطة",
+                    "class_title" : "الصف الاول",
+                    "category_id" : 3,
                     "hourly_rate": null,
                     "proficiency": null,
                    
@@ -130,18 +149,18 @@ class TeachersRepository {
 
     return response.map((e) => TeacherModel.fromJson(e)).toList();
         // Call API to invalidate token
-    //   final response =  await _api.get(
-    //       ApiEndpoints.getubjects, // replace with your logout endpoint
-    //        Options(
-    //         headers: {
-    //           'Accept': 'application/json',
-    //         },
-    //       ),
-    //     );
+      // final response =  await _api.get(
+      //     ApiEndpoints.getTeachers, // replace with your logout endpoint
+      //      Options(
+      //       headers: {
+      //         'Accept': 'application/json',
+      //       },
+      //     ),
+      //   );
 
         
-    // final List data = response.data as List;
-    //   return data.map((e) => SubjectModel.fromJson(e)).toList();
+    // final List data = response.data["data"] as List;
+    //   return data.map((e) => TeacherModel.fromJson(e)).toList();
   } on DioException catch (e) {
     final msg = e.response?.data ?? e.message;
     throw Exception("Login failed: $msg");

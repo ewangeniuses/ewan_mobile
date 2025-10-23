@@ -22,7 +22,7 @@ class NationalityFieldWidget extends StatelessWidget {
     final nationalities = [
       "Qatar",
       "Egypt",
-      "Saudi Arabia",
+      "Saudi",
       "sudan",
       "United Arab Emirates",
       "India",

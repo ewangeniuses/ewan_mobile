@@ -187,33 +187,61 @@ class TeacherCard extends StatelessWidget {
 
               // Subjects Tags
               if (teacher["teacher_subjects"] != null)
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: (teacher["teacher_subjects"] as List)
-                      .take(3)
-                      .map((subject) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: theme.primaryColor.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: theme.primaryColor.withOpacity(0.3),
-                              ),
-                            ),
-                            child: Text(
-                              subject["title"] ?? "",
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.primaryColor,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ))
-                      .toList(),
+                Column(
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children:
+                       (teacher["teacher_subjects"] as List)
+                          .take(3)
+                          .map((subject) => Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: theme.primaryColor.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: theme.primaryColor.withOpacity(0.3),
+                                  ),
+                                ),
+                                child: Wrap(
+                                  children: [
+                                    Text(
+                                      subject["title"] ?? "",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: theme.primaryColor,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      " - ${subject["class_title"] ?? ""}",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: theme.primaryColor,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                    if ((teacher["teacher_subjects"] as List).length > 3)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          "و ${ (teacher["teacher_subjects"] as List).length - 3} مواد أخرى",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade500,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
 
               const SizedBox(height: 16),
@@ -294,7 +322,7 @@ class TeacherCard extends StatelessWidget {
 
     final countryCodeMap = {
       'saudi': 'SA',
-      'sudanase': 'SD',
+      'sudanese': 'SD',
       'egyptian': 'EG',
       'jordanian': 'JO',
       'syrian': 'SY',

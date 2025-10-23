@@ -119,6 +119,9 @@ class TeacherSubject {
   final String title;
   final int classId;
   final int categoryId;
+  final String? classTitle;
+  final String? classLevelTitle;
+  final String? classLevelId;
   final double? hourlyRate;
   final String? proficiency;
 
@@ -128,6 +131,9 @@ class TeacherSubject {
     required this.title,
     required this.classId,
     required this.categoryId,
+    required this.classTitle,
+    required this.classLevelTitle,
+    required this.classLevelId,
     this.hourlyRate,
     this.proficiency,
   });
@@ -143,6 +149,9 @@ class TeacherSubject {
           ? (json['hourly_rate'] as num).toDouble() 
           : null,
       proficiency: json['proficiency'],
+      classTitle: json['class_title'],
+      classLevelTitle: json['class_level_title'],
+      classLevelId: json['class_level_id']?.toString(),
     );
   }
 
@@ -155,6 +164,10 @@ class TeacherSubject {
       'category_id': categoryId,
       'hourly_rate': hourlyRate,
       'proficiency': proficiency,
+      'class_title': classTitle,
+      'class_level_title': classLevelTitle,
+      'class_level_id': classLevelId,
+      
     };
   }
 }
@@ -296,12 +309,12 @@ class TeacherModel {
           [],
       teachIndividual: json['teach_individual'] == 1,
       individualHourPrice: json['individual_hour_price'] != null
-          ? (json['individual_hour_price'] as num).toDouble()
-          : null,
+          ? double.parse(json['individual_hour_price'].toString())
+          : 0.0,
       teachGroup: json['teach_group'] == 1,
       groupHourPrice: json['group_hour_price'] != null
-          ? (json['group_hour_price'] as num).toDouble()
-          : null,
+          ? double.parse(json['group_hour_price'].toString())
+          : 0.0,
       maxGroupSize: json['max_group_size'],
       minGroupSize: json['min_group_size'],
       teacherLevels: (json['teacher_levels'] as List?)

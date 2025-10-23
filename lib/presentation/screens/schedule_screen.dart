@@ -1,13 +1,19 @@
+import 'package:ewan_mobile_app/data/models/TimeSlot.dart';
+import 'package:ewan_mobile_app/data/models/available_times.dart';
+import 'package:ewan_mobile_app/presentation/screens/lesson_details_screen.dart';
+import 'package:ewan_mobile_app/presentation/state/available_times_provider.dart';
+import 'package:ewan_mobile_app/presentation/widgets/available_times_shummer_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ScheduleScreen extends StatefulWidget {
+class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({super.key});
 
   @override
-  State<ScheduleScreen> createState() => _ScheduleScreenState();
+  ConsumerState<ScheduleScreen> createState() => _ScheduleScreenState();
 }
 
-class _ScheduleScreenState extends State<ScheduleScreen>
+class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     with TickerProviderStateMixin {
   int selectedDayIndex = 0;
   late AnimationController _animationController;
@@ -22,112 +28,6 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     WeekDay(id: 6, englishName: "thursday", arabicName: "الخميس"),
     WeekDay(id: 7, englishName: "friday", arabicName: "الجمعة"),
   ];
-
-  // Dummy schedule data
-  final Map<int, List<TimeSlot>> scheduleData = {
-    1: [ // Saturday
-      TimeSlot(
-        time: TimeOfDay(hour: 9, minute: 0),
-        lesson: Lesson(
-          subject: "الرياضيات",
-          level: "المتوسط",
-          subjectClass: "الثالث المتوسط",
-          lessonType: "حضوري",
-          studentCount: 3,
-          progress: 0.7,
-          price: "150",
-          studentName: "أحمد محمد",
-        ),
-      ),
-      TimeSlot(time: TimeOfDay(hour: 10, minute: 30), lesson: null),
-      TimeSlot(
-        time: TimeOfDay(hour: 12, minute: 0),
-        lesson: Lesson(
-          subject: "الفيزياء",
-          level: "الثانوي",
-          subjectClass: "الثاني الثانوي",
-          lessonType: "أونلاين",
-          studentCount: 1,
-          progress: 0.4,
-          price: "200",
-          studentName: "فاطمة علي",
-        ),
-      ),
-      TimeSlot(time: TimeOfDay(hour: 14, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 16, minute: 0), lesson: null),
-    ],
-    2: [ // Sunday
-      TimeSlot(time: TimeOfDay(hour: 8, minute: 0), lesson: null),
-      TimeSlot(
-        time: TimeOfDay(hour: 10, minute: 0),
-        lesson: Lesson(
-          subject: "الكيمياء",
-          level: "الثانوي",
-          subjectClass: "الثالث الثانوي",
-          lessonType: "أونلاين",
-          studentCount: 2,
-          progress: 0.8,
-          price: "180",
-          studentName: "سارة أحمد",
-        ),
-      ),
-      TimeSlot(time: TimeOfDay(hour: 13, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 15, minute: 30), lesson: null),
-    ],
-    3: [ // Monday
-      TimeSlot(time: TimeOfDay(hour: 9, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 11, minute: 0), lesson: null),
-      TimeSlot(
-        time: TimeOfDay(hour: 14, minute: 0),
-        lesson: Lesson(
-          subject: "اللغة الإنجليزية",
-          level: "المتوسط",
-          subjectClass: "الأول المتوسط",
-          lessonType: "حضوري",
-          studentCount: 4,
-          progress: 0.6,
-          price: "120",
-          studentName: "محمد حسن",
-        ),
-      ),
-      TimeSlot(time: TimeOfDay(hour: 16, minute: 30), lesson: null),
-    ],
-    4: [ // Tuesday
-      TimeSlot(time: TimeOfDay(hour: 8, minute: 30), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 10, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 12, minute: 30), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 15, minute: 0), lesson: null),
-    ],
-    5: [ // Wednesday
-      TimeSlot(
-        time: TimeOfDay(hour: 9, minute: 30),
-        lesson: Lesson(
-          subject: "الأحياء",
-          level: "الثانوي",
-          subjectClass: "الأول الثانوي",
-          lessonType: "أونلاين",
-          studentCount: 1,
-          progress: 0.3,
-          price: "160",
-          studentName: "نور الدين",
-        ),
-      ),
-      TimeSlot(time: TimeOfDay(hour: 11, minute: 30), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 14, minute: 0), lesson: null),
-    ],
-    6: [ // Thursday
-      TimeSlot(time: TimeOfDay(hour: 8, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 10, minute: 30), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 13, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 15, minute: 30), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 17, minute: 0), lesson: null),
-    ],
-    7: [ // Friday
-      TimeSlot(time: TimeOfDay(hour: 14, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 16, minute: 0), lesson: null),
-      TimeSlot(time: TimeOfDay(hour: 18, minute: 0), lesson: null),
-    ],
-  };
 
   @override
   void initState() {
@@ -148,55 +48,133 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     super.dispose();
   }
 
-  List<TimeSlot> get currentDaySchedule =>
-      scheduleData[days[selectedDayIndex].id] ?? [];
+  List<TimeSlot> get currentDaySchedule {
+    final availableTimes = ref.watch(availableTimesProvider).value ?? [];
+
+    final currentDay = days[selectedDayIndex].id;
+
+    final dayData = availableTimes.firstWhere(
+      (item) => item.day == currentDay,
+      orElse: () => AvailableTimes(day: currentDay, timeSlots: []),
+    );
+
+    return dayData.timeSlots;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final availableTimeState = ref.watch(availableTimesProvider);
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: Colors.grey[50],
-        appBar: _buildAppBar(theme),
-        body: Column(
+    return availableTimeState.when(
+      data: (data) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: Colors.grey[50],
+          appBar: _buildAppBar(theme),
+          body: Column(
+            children: [
+              _buildDaysSelector(theme),
+              _buildScheduleHeader(theme),
+              Expanded(child: _buildScheduleList(theme)),
+            ],
+          ),
+          floatingActionButton: _buildFloatingActionButton(theme),
+        ),
+      ),
+      loading: () => const AvailableTimesShimmerWidget(),
+      error: (error, stack) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildDaysSelector(theme),
-            _buildScheduleHeader(theme),
-            Expanded(child: _buildScheduleList(theme)),
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(
+              'حدث خطأ ما',
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                error.toString(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.grey),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                ref.invalidate(availableTimesProvider);
+              },
+              child: const Text('إعادة المحاولة'),
+            ),
           ],
         ),
-        floatingActionButton: _buildFloatingActionButton(theme),
       ),
     );
   }
 
   PreferredSizeWidget _buildAppBar(ThemeData theme) {
     final totalSlots = currentDaySchedule.length;
-    final occupiedSlots = currentDaySchedule.where((slot) => slot.lesson != null).length;
+    final occupiedSlots =
+        currentDaySchedule.where((slot) => slot.lesson != null).length;
 
     return AppBar(
-      title: Text(
+      title: const Text(
         "جدول المواعيد",
         style: TextStyle(
           fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
       ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.save),
+          onPressed: () {
+            // final timeState = ref.read(availableTimesProvider).value ?? [];
+            // final dayTimes = timeState
+            //   .map((e) => {
+            //       "day": e.day,
+            //       "times": e.timeSlots.map((slot) => slot.time.format(context)).toList(),
+            //     })
+            //   .toList();
+            // print("Day and Times: $dayTimes");
+            ref.read(availableTimesProvider.notifier).saveChanges(context).then((_) {
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("تم حفظ التغييرات"),
+                backgroundColor: Colors.green,
+              ),
+            );
+            });
+
+              
+          },
+          tooltip: "حفظ التغييرات",
+        ),
+      ],
       backgroundColor: theme.primaryColor,
       foregroundColor: Colors.white,
       elevation: 0,
       bottom: PreferredSize(
-        preferredSize: Size.fromHeight(60),
+        preferredSize: const Size.fromHeight(60),
         child: Container(
           padding: const EdgeInsets.all(16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatCard("المجموع", totalSlots.toString(), Icons.schedule),
-              _buildStatCard("محجوز", occupiedSlots.toString(), Icons.event_busy),
-              _buildStatCard("متاح", (totalSlots - occupiedSlots).toString(), Icons.event_available),
+              _buildStatCard(
+                  "المجموع", totalSlots.toString(), Icons.schedule),
+              _buildStatCard(
+                  "محجوز", occupiedSlots.toString(), Icons.event_busy),
+              _buildStatCard("متاح", (totalSlots - occupiedSlots).toString(),
+                  Icons.event_available),
             ],
           ),
         ),
@@ -242,6 +220,8 @@ class _ScheduleScreenState extends State<ScheduleScreen>
   }
 
   Widget _buildDaysSelector(ThemeData theme) {
+    final timeState = ref.watch(availableTimesProvider).value ?? [];
+
     return Container(
       height: 120,
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -262,8 +242,12 @@ class _ScheduleScreenState extends State<ScheduleScreen>
         itemBuilder: (context, index) {
           final day = days[index];
           final isSelected = selectedDayIndex == index;
-          final daySchedule = scheduleData[day.id] ?? [];
-          final hasLessons = daySchedule.any((slot) => slot.lesson != null);
+          final daySchedule = (timeState.firstWhere(
+            (item) => item.day == day.id,
+            orElse: () => AvailableTimes(day: day.id, timeSlots: []),
+          )).timeSlots;
+          final hasLessons =
+              daySchedule.any((TimeSlot slot) => slot.lesson != null);
 
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -312,7 +296,9 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                     Text(
                       "${daySchedule.length}",
                       style: TextStyle(
-                        color: isSelected ? theme.primaryColor : Colors.white70,
+                        color: isSelected
+                            ? theme.primaryColor
+                            : Colors.white70,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -421,216 +407,262 @@ class _ScheduleScreenState extends State<ScheduleScreen>
 
   Widget _buildLessonCard(TimeSlot slot, ThemeData theme) {
     final lesson = slot.lesson!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
+    final lecturesLeft = lesson.completedLectures;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LessonDetailsScreen(
+              slot: slot,
+              lesson: slot.lesson!,
+            ),
           ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Time header
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  theme.primaryColor,
-                  theme.primaryColor.withOpacity(0.8),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            // Time Header with Gradient
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    theme.primaryColor,
+                    theme.primaryColor.withOpacity(0.85),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.25),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.access_time,
+                        color: Colors.white, size: 18),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    slot.time.format(context),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withOpacity(0.3)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.videocam, color: Colors.white, size: 13),
+                        SizedBox(width: 5),
+                        Text(
+                          "درس نشط",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             ),
-            child: Row(
-              children: [
-                Icon(Icons.access_time, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  slot.time.format(context),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18,
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+            // Lesson Content
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Subject and Level Row
+                  Row(
                     children: [
-                      Icon(
-                        lesson.lessonType == "أونلاين"
-                            ? Icons.videocam
-                            : Icons.location_on,
-                        color: Colors.white,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        lesson.lessonType,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              lesson.subject,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: theme.primaryColor,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    lesson.level,
+                                    style: TextStyle(
+                                      color: Colors.blue[700],
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.purple.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    lesson.lessonClass,
+                                    style: TextStyle(
+                                      color: Colors.purple[700],
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 14),
+                  // Student and Class Info
+                  Row(
+                    children: [
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            borderRadius: BorderRadius.circular(10),
+                            border:
+                                Border.all(color: Colors.grey.withOpacity(0.2)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.group,
+                                  size: 14,
+                                  color: Colors.green[700],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "الطلاب",
+                                      style: TextStyle(
+                                        color: Colors.grey[600],
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    Text(
+                                      "${lesson.studentCount}",
+                                      style: const TextStyle(
+                                        color: Colors.black87,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: lecturesLeft > 0
+                                      ? Colors.amber.withOpacity(0.1)
+                                      : Colors.green.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: lecturesLeft > 0
+                                        ? Colors.amber.withOpacity(0.3)
+                                        : Colors.green.withOpacity(0.3),
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "عدد الدروس الفائتة",
+                                      style: TextStyle(
+                                        color: Colors.grey[600],
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      "$lecturesLeft",
+                                      style: TextStyle(
+                                        color: lecturesLeft > 0
+                                            ? Colors.amber[700]
+                                            : Colors.green[700],
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          // Lesson content
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            lesson.subject,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: theme.primaryColor,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            "${lesson.level} - ${lesson.subjectClass}",
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        "${lesson.price} ريال",
-                        style: const TextStyle(
-                          color: Colors.orange,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.person, size: 16, color: Colors.grey[600]),
-                    const SizedBox(width: 6),
-                    Text(
-                      lesson.studentName,
-                      style: TextStyle(
-                        color: Colors.grey[700],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.group, size: 16, color: Colors.grey[600]),
-                    const SizedBox(width: 6),
-                    Text(
-                      "${lesson.studentCount} طالب",
-                      style: TextStyle(color: Colors.grey[700]),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "التقدم",
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          LinearProgressIndicator(
-                            value: lesson.progress,
-                            backgroundColor: Colors.grey[200],
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              lesson.progress > 0.7
-                                  ? Colors.green
-                                  : lesson.progress > 0.4
-                                      ? Colors.orange
-                                      : Colors.red,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      "${(lesson.progress * 100).toInt()}%",
-                      style: TextStyle(
-                        color: Colors.grey[700],
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _editLesson(slot),
-                        icon: const Icon(Icons.edit, size: 16),
-                        label: const Text("تعديل"),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.primaryColor,
-                          side: BorderSide(color: theme.primaryColor.withOpacity(0.5)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _cancelLesson(slot),
-                        icon: const Icon(Icons.cancel, size: 16),
-                        label: const Text("إلغاء"),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.red,
-                          side: BorderSide(color: Colors.red.withOpacity(0.5)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -654,7 +686,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
               color: Colors.green.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.event_available,
               color: Colors.green,
               size: 24,
@@ -671,7 +703,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
+                const Text(
                   "وقت متاح",
                   style: TextStyle(
                     color: Colors.green,
@@ -685,12 +717,6 @@ class _ScheduleScreenState extends State<ScheduleScreen>
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                onPressed: () => _bookSlot(slot),
-                icon: const Icon(Icons.add_circle_outline),
-                color: theme.primaryColor,
-                tooltip: "حجز موعد",
-              ),
               IconButton(
                 onPressed: () => _removeSlot(slot),
                 icon: const Icon(Icons.remove_circle_outline),
@@ -716,7 +742,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
 
   void _showAddTimeDialog(ThemeData theme) {
     TimeOfDay selectedTime = TimeOfDay.now();
-    
+
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -735,7 +761,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
               children: [
                 Text(
                   "اليوم: ${days[selectedDayIndex].arabicName}",
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -809,16 +835,26 @@ class _ScheduleScreenState extends State<ScheduleScreen>
   }
 
   void _addTimeSlot(TimeOfDay time) {
-    setState(() {
-      final dayId = days[selectedDayIndex].id;
-      if (scheduleData[dayId] == null) {
-        scheduleData[dayId] = [];
-      }
-      scheduleData[dayId]!.add(TimeSlot(time: time, lesson: null));
-      scheduleData[dayId]!.sort((a, b) => 
-          a.time.hour * 60 + a.time.minute - (b.time.hour * 60 + b.time.minute));
-    });
+    final dayId = days[selectedDayIndex].id;
     
+    // Generate a unique ID for the new slot
+    final availableTimes = ref.read(availableTimesProvider).value ?? [];
+    int maxId = 0;
+    for (var dayData in availableTimes) {
+      for (var slot in dayData.timeSlots) {
+        if (slot.id > maxId) maxId = slot.id;
+      }
+    }
+    
+    final newSlot = TimeSlot(
+      id: maxId + 1,
+      time: time,
+      lesson: null,
+    );
+
+    // Add the slot using the notifier
+    ref.read(availableTimesProvider.notifier).addTimeSlot(dayId, newSlot);
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text("تم إضافة الوقت ${time.format(context)} بنجاح"),
@@ -828,68 +864,15 @@ class _ScheduleScreenState extends State<ScheduleScreen>
   }
 
   void _removeSlot(TimeSlot slot) {
-    setState(() {
-      scheduleData[days[selectedDayIndex].id]?.remove(slot);
-    });
+    final dayId = days[selectedDayIndex].id;
     
+    // Remove the slot using the notifier
+    ref.read(availableTimesProvider.notifier).removeTimeSlot(dayId, slot);
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text("تم حذف الوقت ${slot.time.format(context)}"),
         backgroundColor: Colors.orange,
-      ),
-    );
-  }
-
-  void _bookSlot(TimeSlot slot) {
-    // This would typically open a booking dialog
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("سيتم فتح نموذج الحجز للوقت ${slot.time.format(context)}"),
-        backgroundColor: Theme.of(context).primaryColor,
-      ),
-    );
-  }
-
-  void _editLesson(TimeSlot slot) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("سيتم فتح نموذج تعديل الدرس"),
-        backgroundColor: Theme.of(context).primaryColor,
-      ),
-    );
-  }
-
-  void _cancelLesson(TimeSlot slot) {
-    showDialog(
-      context: context,
-      builder: (context) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Text("إلغاء الدرس"),
-          content: const Text("هل أنت متأكد من إلغاء هذا الدرس؟"),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("تراجع"),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  slot.lesson = null;
-                });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("تم إلغاء الدرس"),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text("إلغاء الدرس", style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -905,37 +888,5 @@ class WeekDay {
     required this.id,
     required this.englishName,
     required this.arabicName,
-  });
-}
-
-class TimeSlot {
-  final TimeOfDay time;
-  Lesson? lesson;
-
-  TimeSlot({
-    required this.time,
-    this.lesson,
-  });
-}
-
-class Lesson {
-  final String subject;
-  final String level;
-  final String subjectClass;
-  final String lessonType;
-  final int studentCount;
-  final double progress;
-  final String price;
-  final String studentName;
-
-  Lesson({
-    required this.subject,
-    required this.level,
-    required this.subjectClass,
-    required this.lessonType,
-    required this.studentCount,
-    required this.progress,
-    required this.price,
-    required this.studentName,
   });
 }

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:ewan_mobile_app/core/utils/error_handler.dart';
 import 'package:ewan_mobile_app/data/models/user_profile_model.dart';
 import 'package:flutter/material.dart';
@@ -23,17 +24,67 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     state = AsyncValue.data(user);
   }
   // Update user
-  Future<void> updateUser(UserModel updatedUser) async {
-    state = const AsyncValue.loading();
-    try {
-      // final user = await _repository.updateUser(updatedUser); // call repository update
-      state = AsyncValue.data(updatedUser); // update state with new user data
-    } catch (e, st) {
-      print(e);
-      state = AsyncValue.error(e, st);
-    }
-  }
+Future<void> updateUser({required int role_id, required UserModel updatedUser}) async {
+  print("Updating user in notifier...");
+  print("Updated User: $updatedUser");
 
+  state = const AsyncValue.loading();
+
+  try {
+    final formData = FormData.fromMap({
+      'first_name': updatedUser.first_name,
+      'last_name': updatedUser.last_name,
+      'nationality': updatedUser.nationality,
+      'phone_number': updatedUser.phone_number,
+      "terms_accepted" : true,
+      'bio': updatedUser.profile?.user_bio ?? '',
+      
+      'teach_individual': updatedUser.profile?.teach_individual ?? false,
+      'individual_hour_price': updatedUser.profile?.individual_hour_price ?? 0.0,
+      'teach_group': updatedUser.profile?.teach_group ?? false,
+      'group_hour_price': updatedUser.profile?.group_hour_price ?? 0.0,
+      'max_group_size': updatedUser.profile?.max_group_size ?? 0,
+      'min_group_size': updatedUser.profile?.min_group_size ?? 0,
+      // Add other fields as necessary
+      // only send image if user picked one
+      if (updatedUser.profile?.profile_photo != null && updatedUser.profile!.profile_photo!.isNotEmpty) 
+          'profile_photo': updatedUser.profile!.profile_photo!.startsWith('/') ? await MultipartFile.fromFile(
+        updatedUser.profile!.profile_photo!,
+        filename: 'profile_${updatedUser.id}.jpg',
+          ) : updatedUser.profile!.profile_photo,
+        
+      
+      if (updatedUser.profile?.certificate != null && updatedUser.profile!.certificate!.isNotEmpty) 
+          'certificate': updatedUser.profile!.certificate!.startsWith('/') ? await MultipartFile.fromFile(
+        updatedUser.profile!.certificate!,
+        filename: 'certificate_${updatedUser.id}.${updatedUser.profile!.certificate!.split('.').last}',
+          ) : updatedUser.profile!.certificate,
+       
+      if (updatedUser.profile?.resume != null && updatedUser.profile!.resume!.isNotEmpty) 
+        
+          'resume': updatedUser.profile!.resume!.startsWith('/') ? await MultipartFile.fromFile(
+        updatedUser.profile!.resume!,
+        filename: 'resume_${updatedUser.id}.${updatedUser.profile!.resume!.split('.').last}',
+          ) : updatedUser.profile!.resume,
+       
+      'role_id': role_id,
+      'services_id': updatedUser.profile?.teacher_services != null
+          ? updatedUser.profile!.teacher_services!.map((s) => s['service_id']).toList()
+          : [],
+        
+    });
+
+    final newUser = await _repository.updateUser(formData);
+    // update provider state
+    state = AsyncValue.data(newUser);
+  } on DioException catch (e, st) {
+    print("Update failed: ${e.response?.data}");
+    state = AsyncValue.error(e, st);
+  } catch (e, st) {
+    print("Unexpected error: $e");
+    state = AsyncValue.error(e, st);
+  }
+}
   Future<void> login(String email, String password) async {
     state = const AsyncValue.loading();
     

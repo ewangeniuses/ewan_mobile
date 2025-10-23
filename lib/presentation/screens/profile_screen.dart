@@ -29,49 +29,41 @@ Future<void> _pickImage(ImageSource source) async {
       
     });
 
-     if (user != null) {
-      final updatedUser = user.copyWith(
-        profile: user!.profile!.copyWith(
-          profile_photo: pickedFile.path
-        )
-      );
-      await authNotifier.updateUser(updatedUser);
-    }
+    //  if (user != null) {
+    //   final updatedUser = user.copyWith(
+    //     profile: user!.profile!.copyWith(
+    //       profile_photo: pickedFile.path
+    //     )
+    //   );
+    //   await authNotifier.updateUser(updatedUser:  updatedUser, certificates: []);
+    // }
   }
 }
 
+
   Widget _buildProfileImage(UserModel? user) {
-  if (_pickedImage != null) {
-    // Local file just picked
-    return CircleAvatar(
-      radius: MediaQuery.of(context).size.width * 0.2,
-      backgroundImage: FileImage(_pickedImage!),
-    );
-  } else if (user?.profile?.profile_photo != null &&
-             user!.profile!.profile_photo!.isNotEmpty) {
-    final photo = user.profile!.profile_photo!;
+    final authState = ref.read(authProvider).value;
     
-    // If it's a local file path
-    if (photo.startsWith('/')) {
+    if (_pickedImage != null) {
       return CircleAvatar(
-        radius: MediaQuery.of(context).size.width * 0.2,
-        backgroundImage: FileImage(File(photo)),
+        radius: 80,
+        backgroundImage: FileImage(_pickedImage!),
+      );
+    }
+
+    if (authState?.profile?.profile_photo != null) {
+      return CircleAvatar(
+        radius: 80,
+        backgroundImage: NetworkImage(authState!.profile!.profile_photo!),
       );
     }
     
-    // If it's a URL
-    return CircleAvatar(
-      radius: MediaQuery.of(context).size.width * 0.2,
-      backgroundImage: AssetImage(photo),
-    );
-  } else {
-    // Fallback placeholder
-    return  CircleAvatar(
-      radius: MediaQuery.of(context).size.width * 0.2,
-      child: Icon(Icons.person),
+    return const CircleAvatar(
+      radius: 80,
+      child: Icon(Icons.person, size: 40),
     );
   }
-}
+
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +137,7 @@ Future<void> _pickImage(ImageSource source) async {
               title: "تعديل الملف الشخصي", 
               icon: Icons.edit,
               onPressed: (){
-                user!.role_id != 2 && user!.role_id != 1 ? Navigator.pushNamed(context,'/roles')
+                user!.role_id != 3 && user!.role_id != 2 ? Navigator.pushNamed(context,'/roles')
                 : Navigator.pushNamed(context,'/edit-profile');
               },
               ),
@@ -156,31 +148,31 @@ Future<void> _pickImage(ImageSource source) async {
                  Navigator.pushNamed(context,'/edit-password');
               },
               ),
-           user!.role_id != 2 ? Container() : SettingItemWidget(
+           user!.role_id != 3 ? Container() : SettingItemWidget(
               onPressed: () {
                 Navigator.pushNamed(context, '/levels-manage');
               },
               title: "إدارة المراحل الدراسية والمواد", 
               icon: Icons.class_),
-            user!.role_id != 2 ? Container() :SettingItemWidget(
+            user!.role_id != 3 ? Container() :SettingItemWidget(
               onPressed: () {
                 Navigator.pushNamed(context, '/schedule-manage');
               },
               title: "جدول دروسي", 
               icon: Icons.schedule),
-           user!.role_id != 2 ? Container() : SettingItemWidget(
+           user!.role_id != 3 ? Container() : SettingItemWidget(
               onPressed: () {
                 Navigator.pushNamed(context, '/courses-manage');
               },
               title: "إدارة الدورات التدريبية", 
               icon: Icons.class_outlined),
-           user!.role_id != 2 ? Container() : SettingItemWidget(
+           user!.role_id != 3 ? Container() : SettingItemWidget(
                onPressed: () {
                 Navigator.pushNamed(context, '/profite-manage');
               },
               title: "إدارة الأرباح", 
               icon: Icons.money),
-          user!.role_id != 2 && user!.role_id != 1 ? Container() :  SettingItemWidget(
+          user!.role_id != 3 && user!.role_id != 1 ? Container() :  SettingItemWidget(
                onPressed: () {
                 Navigator.pushNamed(context, '/payment-manage');
               },

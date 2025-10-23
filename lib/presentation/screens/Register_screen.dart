@@ -38,7 +38,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
 
 String _selectedCode = '+966';
-String _selectedNationality =  "Saudi Arabia";
+String _selectedNationality =  "Saudi";
 String _selectedGender = 'male';
 
   @override

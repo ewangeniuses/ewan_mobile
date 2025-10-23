@@ -1,3 +1,5 @@
+
+import 'package:ewan_mobile_app/app_keys.dart';
 import 'package:ewan_mobile_app/presentation/screens/Register_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/courses_screen.dart';
 import 'package:ewan_mobile_app/presentation/screens/edit_profile_screen.dart';
@@ -31,11 +33,14 @@ void main() {
 
 class MyApp extends StatelessWidget {
 
+  
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+   
     return MaterialApp(
+      scaffoldMessengerKey: scaffoldMessengerKey,
       title: 'إيوان العباقرة',
       theme: AppTheme.lightTheme,
       builder: (context, child) {
@@ -57,9 +62,9 @@ class MyApp extends StatelessWidget {
         '/edit-profile': (context) => const EditProfileScreen(),
         '/edit-password': (context) => const SetNewPasswordScreen(),
         '/roles' : (context) => const RolesScreen(),
-        '/levels-manage' : (context) =>  LevelsManageScreen(),
-        '/classes-manage' : (context) =>  ClassesScreen(),
-        '/subjects-manage' : (context) =>  SubjectsScreen(),
+        '/levels-manage' : (context) =>  SubjectsManageScreen(),
+        // '/classes-manage' : (context) =>  ClassesScreen(),
+        // '/subjects-manage' : (context) =>  SubjectsScreen(),
         '/lessons-manage' : (context) =>  LessonsManageScreen(),
         '/schedule-manage' : (context) =>  ScheduleScreen(),
         '/courses-manage' : (context) =>  CoursesManageScreen(),

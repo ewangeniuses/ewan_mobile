@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class LoginRigisterButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final GestureTapCallback? onPressed;
 
   const LoginRigisterButton({super.key
       , required this.text

@@ -38,7 +38,7 @@ class VisitorHomeSection extends ConsumerWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => TeacherDetailsSheet(teacher: teacher),
+      builder: (context) => TeacherDetailsScreen(teacher: teacher),
     );
   }
 
@@ -52,57 +52,7 @@ class VisitorHomeSection extends ConsumerWidget {
       BannerWidget(images: dummyBanners),
 
 
-         // -------------- Subjects -----------------------
-    SectionTitle(title: "المواد",),
-    SizedBox(
-  height: MediaQuery.of(context).size.height * 0.1,
-  child: Consumer(
-   
-    builder: (context, ref,_) {
-      final subjectState = ref.watch(subjectsProvider);
-
-       return subjectState.when(
-            data: (data) {
-              return ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: data.length,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        itemBuilder: (context, index) {
-          final s = data[index];
-          return SubjectWidget(
-            subject: s.title,
-          onTap: () {
-             Navigator.pushNamed(context, '/lessons',
-                  arguments: {
-        
-                  'subject': s,
-                  });
-          },
-          );
-        },
-      );
-            },
-            loading: () =>  SizedBox(
-  height: MediaQuery.of(context).size.height * 0.1,
-  child: ListView.builder(
-    scrollDirection: Axis.horizontal,
-    itemCount: 5, // number of shimmer items
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    itemBuilder: (context, index) {
-      return const SubjectShimmerWidget(
-        width: 120,
-        height: 60,
-      );
-    },
-  ),
-),
-           error: (_, __) => const Text('Error loading data'),
-        );
-
-    }
-  ),
-),
- SizedBox(height: 40,),
+ 
 
       // ------------- Top Teacher -------------------
       SectionTitle(title: "أفضل الأساتذة",
@@ -119,7 +69,7 @@ class VisitorHomeSection extends ConsumerWidget {
   }
       },),
       SizedBox(
-  height: MediaQuery.of(context).size.height * 0.45,
+  height: MediaQuery.of(context).size.height * 0.5,
   child: Consumer(
     builder: (context,ref,_) {
       final teachersState = ref.watch(teachersProvider);
@@ -134,7 +84,19 @@ class VisitorHomeSection extends ConsumerWidget {
           return Padding(
             padding: const EdgeInsets.all(2.0),
             child: TeacherCard(teacher: t.toJson(),
-             onTap: () => _showTeacherDetails(teachers[index].toJson()),),
+             onTap: () {
+                      if (user!.role_id != 2 && user!.role_id != 1) {
+    CompleteProfileDialog.show(
+      context,
+      onComplete: () {
+        Navigator.pushNamed(context, '/roles');
+      },
+    );
+  } else {
+   _showTeacherDetails(teachers[index].toJson());
+  }
+              
+              },),
           );
         },
       );
@@ -150,7 +112,7 @@ class VisitorHomeSection extends ConsumerWidget {
   },
 )
 ),
-         error: (_, __) => const Text('Error loading data'),
+        error: (err, stack) => Text('Error: $err\nStack trace: $stack'),
         );
 
     }
@@ -241,8 +203,58 @@ class VisitorHomeSection extends ConsumerWidget {
 
 
   
-    // -------------- Subjects -----------------------
   
+          // -------------- Subjects -----------------------
+    SectionTitle(title: "المواد",),
+    SizedBox(
+  height: MediaQuery.of(context).size.height * 0.1,
+  child: Consumer(
+   
+    builder: (context, ref,_) {
+      final subjectState = ref.read(subjectsProvider);
+
+       return subjectState.when(
+            data: (data) {
+              return ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: data.length,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        itemBuilder: (context, index) {
+          final s = data[index];
+          return SubjectWidget(
+            subject: s.name,
+          onTap: () {
+             Navigator.pushNamed(context, '/lessons',
+                  arguments: {
+        
+                  'subject': s,
+                  });
+          },
+          );
+        },
+      );
+            },
+            loading: () =>  SizedBox(
+  height: MediaQuery.of(context).size.height * 0.1,
+  child: ListView.builder(
+    scrollDirection: Axis.horizontal,
+    itemCount: 5, // number of shimmer items
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    itemBuilder: (context, index) {
+      return const SubjectShimmerWidget(
+        width: 120,
+        height: 60,
+      );
+    },
+  ),
+),
+           error: (_, __) => const Text('Error loading data'),
+        );
+
+    }
+  ),
+),
+ SizedBox(height: 40,),
 
 
   SectionTitle(
@@ -334,7 +346,7 @@ class StudentHomeSection extends ConsumerWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => TeacherDetailsSheet(teacher: teacher),
+      builder: (context) => TeacherDetailsScreen(teacher: teacher),
     );
   }
 
@@ -344,21 +356,57 @@ class StudentHomeSection extends ConsumerWidget {
       // ------------- Banner -------------------
       BannerWidget(images: dummyBanners),
       // ------------- Top Teacher -------------------
-      SectionTitle(title: "أفضل الأساتذة",onViewAll: (){
-        Navigator.pushNamed(context, "/lessons");
+    // ------------- Top Teacher -------------------
+      SectionTitle(title: "أفضل الأساتذة",
+      onViewAll: (){
+  
+    Navigator.pushNamed(context, "/lessons");
+  
       },),
       SizedBox(
-  height: MediaQuery.of(context).size.height * 0.7,
+  height: MediaQuery.of(context).size.height * 0.52,
+  child: Consumer(
+    builder: (context,ref,_) {
+      final teachersState = ref.watch(teachersProvider);
+
+      return teachersState.when(
+        data: (teachers) {
+            return ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: teachers.length,
+        itemBuilder: (context, index) {
+          final t = teachers[index];
+          return Padding(
+            padding: const EdgeInsets.all(2.0),
+            child: TeacherCard(teacher: t.toJson(),
+             onTap: () {
+                   
+              _showTeacherDetails(teachers[index].toJson());
+  
+              
+              },),
+          );
+        },
+      );
+        }, 
+       
+       loading: () =>  SizedBox(
+  height: MediaQuery.of(context).size.height * 0.1,
   child: ListView.builder(
-    scrollDirection: Axis.horizontal,
-    itemCount: dummyTeachers.length,
-    itemBuilder: (context, index) {
-      final t = dummyTeachers[index];
-      return TeacherCard(teacher: t,
-       onTap: () => _showTeacherDetails(dummyTeachers[index]),);
-    },
+  itemCount: 3, // number of shimmer cards
+  padding: const EdgeInsets.symmetric(vertical: 16),
+  itemBuilder: (context, index) {
+    return const TeacherCardShimmer();
+  },
+)
+),
+         error: (err, stack) => Text('Error: $err\nStack trace: $stack'),
+        );
+
+    }
   ),
 ),
+
 
       // ------------- Our Services -------------------
     SectionTitle(title: "خدماتنا"),
@@ -461,7 +509,7 @@ class StudentHomeSection extends ConsumerWidget {
         itemBuilder: (context, index) {
           final s = data[index];
           return SubjectWidget(
-            subject: s.title,
+            subject: s.name,
           onTap: () {
              Navigator.pushNamed(context, '/lessons',
                   arguments: {
@@ -484,7 +532,7 @@ class StudentHomeSection extends ConsumerWidget {
     }
   ),
 ),
- SizedBox(height: 40,),
+ SizedBox(height: 50,),
 
     ]
     );

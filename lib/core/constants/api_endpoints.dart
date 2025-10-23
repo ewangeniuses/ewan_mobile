@@ -10,8 +10,11 @@ class ApiEndpoints {
   static const String sendCode = "$baseUrl/auth/reset-password";
   static const String logout = "$baseUrl/auth/logout";
   static const String getUser = "$baseUrl/auth/user/details";
+  static const String updateProfile = "$baseUrl/profile/profile/update";
 
   // Subjets
-
   static const String getubjects = "$baseUrl/subjects";
+
+  // teachers
+  static const String getTeachers = "$baseUrl/teachers";
 }
